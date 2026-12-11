@@ -192,6 +192,18 @@
             }
         });
     </script>
+    <script>
+        // Hoogte doorgeven aan een pagina die deze tool in een iframe toont (bijv. nlfr-v2). Een ouder die niet luistert merkt hier niets van.
+        (function () {
+            if (window.parent === window) return;
+            function stuur() {
+                window.parent.postMessage({ type: 'resize', height: document.documentElement.scrollHeight }, '*');
+            }
+            window.addEventListener('load', stuur);
+            if (window.ResizeObserver) new ResizeObserver(stuur).observe(document.documentElement);
+            stuur();
+        })();
+    </script>
 </body>
 </html>
 
