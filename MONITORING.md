@@ -1,5 +1,7 @@
 # Monitoring en performance-audit — Lift- en transportcentrale
 
+> Let op (14-12-2026): de lettertypen worden sinds deze datum zelf gehost (fonts/ en @font-face in style.css); de verwijzingen naar fonts.googleapis.com hieronder beschrijven de situatie ten tijde van de audit.
+
 Datum audit: 6 augustus 2026
 Bijgewerkt: 6 augustus 2026 — metingen tegen de live backend toegevoegd
 (hoofdstuk 2), voorbehoud per bevinding toegevoegd (hoofdstuk 6), en het

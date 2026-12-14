@@ -22,7 +22,7 @@ Statische HTML, CSS en JavaScript zonder build en zonder package.json. Eén Verc
 ## Externe diensten en namen van omgevingsvariabelen
 - Google Apps Script en Google Sheets (de /exec-adressen staan in script.js, edit.js en api/ritten.js; het zijn adressen, geen sleutels)
 - Vercel
-- cdn.jsdelivr.net en Google Fonts voor frontendbronnen
+- cdn.jsdelivr.net voor frontendbronnen; lettertypen (Mulish, Poppins) zelf gehost in fonts/ (woff2, latin en latin-ext, @font-face in style.css), geen verzoek naar Google Fonts sinds 14-12-2026
 - Omgevingsvariabelen: geen
 
 ## Hoe het live gaat
