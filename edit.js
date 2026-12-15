@@ -9,7 +9,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
     async function laadOproepData() {
         if (!editToken) {
-            loadingMessage.innerHTML = '<p style="color:red;">Fout: Geen bewerk-token gevonden.</p>';
+            loadingMessage.textContent = 'Fout: Geen bewerk-token gevonden.'; loadingMessage.style.color = 'red';
             return;
         }
         try {
@@ -35,7 +35,7 @@ document.addEventListener('DOMContentLoaded', function() {
             editForm.style.display = 'block';
 
         } catch (error) {
-            loadingMessage.innerHTML = `<p style="color:red;">Fout: ${error.message}</p>`;
+            loadingMessage.textContent = `Fout: ${error.message}`; loadingMessage.style.color = 'red';
         }
     }
 

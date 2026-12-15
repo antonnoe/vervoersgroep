@@ -88,6 +88,39 @@ document.addEventListener('DOMContentLoaded', function() {
         return result.data;
     }
 
+    // --- Veilig tonen: alles wat bezoekers invullen gaat via textContent, nooit via innerHTML ---
+    const TOEGESTANE_LINKS = ['http:', 'https:', 'mailto:', 'tel:'];
+
+    function veiligeHref(url) {
+        const t = String(url).trim();
+        const m = /^([a-z][a-z0-9+.-]*:)/i.exec(t);
+        return m && TOEGESTANE_LINKS.includes(m[1].toLowerCase()) ? t : null;
+    }
+
+    function el(tag, tekst, stijl) {
+        const e = document.createElement(tag);
+        if (tekst !== undefined) e.textContent = tekst;
+        if (stijl) e.style.cssText = stijl;
+        return e;
+    }
+
+    // Tekst met regeleinden naar <br>, zonder HTML te interpreteren
+    function voegTekstMetRegeleindenToe(doel, tekst) {
+        tekst.split('\n').forEach((regel, i) => {
+            if (i > 0) doel.appendChild(document.createElement('br'));
+            doel.appendChild(document.createTextNode(regel));
+        });
+    }
+
+    function veld(label, inhoud) {
+        const p = document.createElement('p');
+        p.appendChild(el('strong', label + ':'));
+        p.appendChild(document.createTextNode(' '));
+        if (typeof inhoud === 'string') p.appendChild(document.createTextNode(inhoud));
+        else inhoud.forEach(n => p.appendChild(n));
+        return p;
+    }
+
     function renderGroep(data, container) {
         if (!container) return;
         container.innerHTML = '';
@@ -103,32 +136,48 @@ document.addEventListener('DOMContentLoaded', function() {
                 
                 // --- Tekst verwerking met Limiet en Lees Meer ---
                 let detailsRaw = rit.details ? String(rit.details) : 'Geen';
-                let detailsHTML = '';
+                const detailsNodes = [];
                 const maxTekens = 1100;
 
                 if (detailsRaw.length > maxTekens) {
-                    const korteTekst = detailsRaw.substring(0, maxTekens).replace(/\n/g, '<br>');
-                    const volledigeTekst = detailsRaw.replace(/\n/g, '<br>');
-                    
-                    // We maken een uniek ID voor de toggle
-                    const uniekId = 'more-' + Math.random().toString(36).substr(2, 9);
-                    
-                    detailsHTML = `
-                        <span id="short-${uniekId}">${korteTekst}... </span>
-                        <span id="full-${uniekId}" style="display:none;">${volledigeTekst}</span>
-                        <a href="javascript:void(0)" onclick="document.getElementById('short-${uniekId}').style.display='none'; document.getElementById('full-${uniekId}').style.display='inline'; this.style.display='none';" style="color:#800000; font-weight:bold; cursor:pointer;">[Lees meer]</a>
-                    `;
+                    const kort = el('span');
+                    voegTekstMetRegeleindenToe(kort, detailsRaw.substring(0, maxTekens));
+                    kort.appendChild(document.createTextNode('... '));
+                    const volledig = el('span');
+                    volledig.style.display = 'none';
+                    voegTekstMetRegeleindenToe(volledig, detailsRaw);
+                    const meer = el('a', '[Lees meer]', 'color:#800000; font-weight:bold; cursor:pointer;');
+                    meer.setAttribute('href', 'javascript:void(0)');
+                    meer.addEventListener('click', (e) => {
+                        e.preventDefault();
+                        kort.style.display = 'none';
+                        volledig.style.display = 'inline';
+                        meer.style.display = 'none';
+                    });
+                    detailsNodes.push(kort, document.createTextNode(' '), volledig, document.createTextNode(' '), meer);
                 } else {
-                    detailsHTML = detailsRaw.replace(/\n/g, '<br>');
+                    const s = el('span');
+                    voegTekstMetRegeleindenToe(s, detailsRaw);
+                    detailsNodes.push(s);
                 }
 
-                ritDiv.innerHTML = `
-                    <h5>${rit.van_plaats} &rarr; ${rit.naar_plaats}</h5>
-                    <p><strong>Door:</strong> ${rit.naam_oproeper || 'Onbekend'}</p>
-                    <p><strong>Datum:</strong> ${vertrekDatum}</p>
-                    <p><strong>Details:</strong> ${detailsHTML}</p>
-                    <p><strong>Contact:</strong> <a href="mailto:${rit.contact_info}">${rit.contact_info}</a></p>
-                `;
+                const titel = document.createElement('h5');
+                titel.textContent = `${rit.van_plaats ?? ''} \u2192 ${rit.naar_plaats ?? ''}`;
+                ritDiv.appendChild(titel);
+                ritDiv.appendChild(veld('Door', String(rit.naam_oproeper || 'Onbekend')));
+                ritDiv.appendChild(veld('Datum', vertrekDatum));
+                ritDiv.appendChild(veld('Details', detailsNodes));
+
+                const contact = String(rit.contact_info ?? '');
+                const href = veiligeHref('mailto:' + contact);
+                let contactNode;
+                if (href) {
+                    contactNode = el('a', contact);
+                    contactNode.setAttribute('href', href);
+                } else {
+                    contactNode = document.createTextNode(contact);
+                }
+                ritDiv.appendChild(veld('Contact', [contactNode]));
                 container.appendChild(ritDiv);
             });
         }
